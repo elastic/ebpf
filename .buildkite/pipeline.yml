@@ -7,7 +7,7 @@ steps:
   - label: "Verify Renovate configuration"
     command: "renovate-config-validator"
     agents:
-      image: "docker.elastic.co/ci-agent-images/pipelib:0.32.0@sha256:508f620c3821579a7bac5347a85a9fa6a47f68e844083b976d928c41ae5c7bec"
+      image: "docker.elastic.co/ci-agent-images/pipelib:0.37.0@sha256:6e7aeed3bf7a93ffffbc69c2de9928f4b62b3c27adb0ece9f9dd665460578fff"
     if_changed:
       - "renovate.json"
 
@@ -15,7 +15,7 @@ steps:
   - label: "Validate catalog-info.yaml"
     command: "/agent/check-catalog-info.sh"
     agents:
-      image: "docker.elastic.co/ci-agent-images/pipelib:0.32.0@sha256:508f620c3821579a7bac5347a85a9fa6a47f68e844083b976d928c41ae5c7bec"
+      image: "docker.elastic.co/ci-agent-images/pipelib:0.37.0@sha256:6e7aeed3bf7a93ffffbc69c2de9928f4b62b3c27adb0ece9f9dd665460578fff"
     if_changed:
       - "catalog-info.yaml"
 
