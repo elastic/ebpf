@@ -7,7 +7,7 @@
 #   make container BPF_COMPILER=clang
 #   make build package testbins BPF_COMPILER=clang
 
-FROM docker.io/ubuntu:24.04
+FROM docker.io/ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update \
