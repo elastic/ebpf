@@ -13,19 +13,17 @@ them.
 The code in this directory leverages
 [Bluebox](https://github.com/florianl/bluebox) to generate an
 [initramfs](https://www.kernel.org/doc/html/latest/filesystems/ramfs-rootfs-initramfs.html#what-is-initramfs)
-containing our test runner binary and statically linked test binaries found
-under `test_bins`. Upon kernel startup, the Bluebox-generated init process runs
-`testrunner`, which spins up
-[EventsTrace](https://github.com/elastic/ebpf/tree/main/non-GPL/EventsTrace),
-and runs various test binaries, ensuring generated events are correct. This
-process is repeated on several different kernels run in QEMU.
+containing our test runner binary, the statically linked `BPFTcFilterTests`
+binary and the `TcFilter.bpf.o` probe. Upon kernel startup, the
+Bluebox-generated init process runs `testrunner`, which runs
+`BPFTcFilterTests`, the `BPF_PROG_RUN`-based tests of the host isolation TC
+filter (see [docs/hostisolation.md](../docs/hostisolation.md)). This process is
+repeated on several different kernels run in QEMU.
 
 ## Running Tests
 
 Before running tests, you will need to have built all artifacts in the repo
 with `make build ARCH=<arch>`, then package them with `make package`.
-
-You'll also need to compile the test binaries, with `make testbins`.
 
 To run tests, you will need to have a directory containing all the kernel
 images you want to test. Then invoke:
@@ -37,35 +35,6 @@ images you want to test. Then invoke:
 `architecture` can be one of `aarch64` or `x86_64`. The default directory for
 packaged artifacts is `artifacts-<arch>/package`, e.g.
 `artifacts-x86_64/package`.
-
-### Testing the probes as ebpfevents builds them
-
-By default the probes are built with zig (LLVM 13) in the builder container.
-[elastic/ebpfevents](https://github.com/elastic/ebpfevents) builds the same C
-with clang-18 and `-mcpu=v1` (cilium/ebpf's bpf2go), and clang can lay out
-CO-RE relocations differently, for example hoisting a read out of its
-`bpf_core_field_exists()` guard. A probe that loads with one compiler can then
-fail to load with the other on kernels that lack the field. To test that build:
-
-```
-make container BPF_COMPILER=clang        # once: builds docker/Dockerfile.clang.builder (Ubuntu + clang-18)
-make build package testbins BPF_COMPILER=clang
-make run-multikernel-test BPF_COMPILER=clang IMG_FILTER=<filter>
-# or, by hand:
-cd testing && ./run_tests.sh -n x86_64-clang x86_64 ../artifacts-x86_64-clang/package <kernel images>
-```
-
-This builds into `artifacts-<arch>-clang`, so it doesn't replace the default
-build, and `-n` keeps its initramfs, summary (`bpf-check-summary-<name>.txt`)
-and results (`results-<name>/`) apart from the default run's.
-
-The default builder image has no clang, so the clang build uses its own image,
-`ebpf-builder-clang`. Run `make container BPF_COMPILER=clang` before the first
-clang build, otherwise docker tries to pull that image and fails. To build on
-the host instead, pass `NOCONTAINER=1`; you then need `clang-18` (or set
-`BPF_CLANG`), `llvm-strip`, `bmake`, `bpftool` and, on a current distro, bmake's
-`-soname` workaround that `Dockerfile.builder` also applies:
-`sudo sed -i 's/-soname /-soname=/g' /usr/share/mk/lib.mk`.
 
 A summary of the test run will be output to `bpf-check-summary.txt`. Results
 for individual kernels will be output to `results/<kernel_name>.txt`. This is a
@@ -97,10 +66,8 @@ cd testing/testrunner
 go test -c
 # run all tests
 sudo ./testrunner.test
-# run a single test
-sudo ./testrunner.test -test.run TestEbpf/Tcpv6ConnectionClose
-# run in verbose mode 
-sudo ./testrunner.test -test.run TestEbpf/Tcpv6ConnectionClose -test.v
+# run in verbose mode
+sudo ./testrunner.test -test.v
 ```
 
 ## Building Kernels
@@ -158,7 +125,7 @@ for the architecture you're interested in. A wrapper around Bluebox is provided
 at `scripts/gen_initramfs.sh` to do this:
 
 ```
-./scripts/gen_initramfs.sh <arch> <path to EventsTrace binary> <output file>
+./scripts/gen_initramfs.sh <arch> <packaged artifacts directory> <output file>
 ```
 
 Where `arch` is one of `x86_64` or `aarch64`.
@@ -216,32 +183,7 @@ From here, you can e.g. make your way into the verifier entry point with a
 breakpoint on `bpf_check`.
 
 Breakpoints can also be set in userspace. Use `add-symbol-file` to inform GDB
-about symbols in a binary compiled with debug info. Breakpoints can then be set
-on those userspace symbols and code execution can be followed into the deepest
-regions of the kernel from userspace code. As an example, here's how to break
-at `main` of the `fork_exit` test binary.
-
-```
-(gdb) add-symbol-file test_bins/bin/x86_64/fork_exit
-add symbol table from file "test_bins/bin/x86_64/fork_exit"
-(y or n) y
-Reading symbols from test_bins/bin/x86_64/fork_exit...
-(gdb) b main
-Breakpoint 1 at 0x401857: file fork_exit.c, line 18.
-(gdb) c
-Continuing.
-
-Breakpoint 1, main () at fork_exit.c:18
-18      {
-(gdb) l
-13      #include <unistd.h>
-14
-15      #include "common.h"
-16
-17      int main()
-18      {
-19          pid_t pid;
-20          CHECK(pid = fork(), -1);
-21
-22          if (pid != 0) {
-```
+about symbols in a binary compiled with debug info (e.g. `BPFTcFilterTests`
+from a `make build DEBUG=1` build, which is not stripped). Breakpoints can then
+be set on those userspace symbols and code execution can be followed into the
+deepest regions of the kernel from userspace code.

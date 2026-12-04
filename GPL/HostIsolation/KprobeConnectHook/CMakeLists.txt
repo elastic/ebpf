@@ -17,7 +17,7 @@ set(KPROBECONNECTHOOK_CFLAGS
 
 ebpf_probe_target(KprobeConnectHook
     SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/KprobeConnectHook.bpf.c
-    DEPENDENCIES libbpf vmlinux
+    DEPENDENCIES libbpf
     FLAGS ${KPROBECONNECTHOOK_CFLAGS}
     DEPENDS
     ${CMAKE_CURRENT_SOURCE_DIR}/KprobeConnectHook.bpf.c
