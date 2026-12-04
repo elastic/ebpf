@@ -31,7 +31,13 @@ jobs:
       - name: Configure System
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y qemu-user-static
+          # On the ubuntu-26.04 runner image qemu-user-static is a virtual
+          # package that apt refuses to pick a provider for: qemu-user-binfmt
+          # replaces it. On ubuntu-24.04 qemu-user-binfmt is a different
+          # package (it conflicts with qemu-user-static), so try the old name
+          # first.
+          sudo apt-get install -y qemu-user-static \
+            || sudo apt-get install -y qemu-user-binfmt
         env:
           DEBIAN_FRONTEND: noninteractive
       - name: Test Formatting
