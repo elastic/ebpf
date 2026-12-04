@@ -32,8 +32,8 @@ func TestMain(m *testing.M) {
 	code := m.Run()
 
 	if inBluebox {
-		if err := WriteResultToConsole(code); err != nil {
-			fmt.Fprintf(os.Stderr, "could not write test result to console: %v\n", err)
+		if err := WriteResultToKmsg(code); err != nil {
+			fmt.Fprintf(os.Stderr, "could not log test result: %v\n", err)
 		}
 	}
 

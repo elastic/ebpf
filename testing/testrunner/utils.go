@@ -16,7 +16,6 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
-	"syscall"
 )
 
 // Path to the TC filter test binary and probe
@@ -63,34 +62,25 @@ func init() {
 	fmt.Printf("using path '%s' for BPFTcFilterTests\n", tcTestPath)
 }
 
-// TCSBRK from asm-generic/ioctls.h, same value on x86_64 and aarch64. With a
-// non-zero argument it is tcdrain(): wait until all output has been sent.
-const tcsbrk = 0x5409
-
-// WriteResultToConsole writes the result of the test run straight to
-// /dev/console and waits until the console has sent it. The bluebox init relays
-// our stdout to the console through a pipe and powers the VM off as soon as we
-// exit, without waiting for the console to send what is still buffered. On slow
-// consoles (e.g. PREEMPT_RT kernels) that loses the end of the output, so
-// run_tests.sh checks for this line instead of go test's final "PASS".
-func WriteResultToConsole(code int) error {
-	console, err := os.OpenFile("/dev/console", os.O_WRONLY|syscall.O_NOCTTY, 0)
+// WriteResultToKmsg logs the result of the test run as a kernel message, which
+// run_tests.sh checks for instead of go test's final "PASS".
+//
+// Writing to the console is not reliable resulting in race conditions and flaky tests.
+// With a kernel message the kernel prints it as a line, in order, and everything is
+// flushed before power off.
+func WriteResultToKmsg(code int) error {
+	kmsg, err := os.OpenFile("/dev/kmsg", os.O_WRONLY, 0)
 	if err != nil {
 		return err
 	}
-	defer console.Close()
+	defer kmsg.Close()
 
 	result := "PASS"
 	if code != 0 {
 		result = fmt.Sprintf("FAIL (exit code %d)", code)
 	}
-	// Start on a new line, in case the console is in the middle of one
-	if _, err := fmt.Fprintf(console, "\nTESTRUNNER RESULT: %s\n", result); err != nil {
-		return err
-	}
-
-	if _, _, errno := syscall.Syscall(syscall.SYS_IOCTL, console.Fd(), tcsbrk, 1); errno != 0 {
-		return errno
-	}
-	return nil
+	// One write is one message. <0> is KERN_EMERG, the only level that is
+	// printed whatever the console loglevel of the kernel under test.
+	_, err = fmt.Fprintf(kmsg, "<0>TESTRUNNER RESULT: %s\n", result)
+	return err
 }
