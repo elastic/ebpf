@@ -1,8 +1,10 @@
-elastic/ebpf is tested against a matrix of kernels. The code contained in this
-repository is intended for use with linux kernel version 5.10.16 or higher,
-with BTF (and other requisite configs) enabled.
+elastic/ebpf is tested against a matrix of kernels. The matrix dates from when
+this repository also hosted the event sourcing probes (now part of
+[elastic/quark](https://github.com/elastic/quark)), which were intended for use
+with linux kernel version 5.10.16 or higher, with BTF (and other requisite
+configs) enabled.
 
-The following is a list of kernels where the ebpf programs fail to load or
+The following is a list of kernels where those probes failed to load or which
 cannot be tested with our test infrastructure. This list has been created
 through empirical testing, and is not exhaustive.
 

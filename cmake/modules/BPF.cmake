@@ -6,13 +6,10 @@
 
 
 # Tools and defines
-option(USE_BUILTIN_VMLINUX "If true, use the builtin vmlinux.h for building eBPF probes instead of generating one from system BTF" True)
 option(USE_ZIG_BPF_COMPILER "If true, use zig's drop in replacement to clang/llvm compiler" True)
 
-# Only used when USE_ZIG_BPF_COMPILER is False. BPF_MCPU defaults to v1, as
-# cilium/ebpf's bpf2go uses for elastic/ebpfevents, because clang's own default
-# CPU differs between clang versions. To build the probes exactly as
-# ebpfevents does, also set BPF_CLANG=clang-18 (`make BPF_COMPILER=clang` does).
+# Only used when USE_ZIG_BPF_COMPILER is False. BPF_MCPU defaults to v1 because
+# clang's own default CPU differs between clang versions.
 set(BPF_CLANG clang CACHE STRING "clang binary used to build the probes when USE_ZIG_BPF_COMPILER is False")
 set(BPF_MCPU v1 CACHE STRING "-mcpu passed to clang when USE_ZIG_BPF_COMPILER is False, empty for clang's default")
 
@@ -37,33 +34,12 @@ message(STATUS "BPF compiler: ${BPF_COMPILER} ${BPF_COMPILER_FLAGS}")
 
 set(LLVM_STRIP llvm-strip)
 set(BPFTOOL bpftool)
-set(BTF_FILE "/sys/kernel/btf/vmlinux")
 
 # Standard includes
 if(NOT USE_ZIG_BPF_COMPILER)
     execute_process(COMMAND ${BPF_CLANG} -print-file-name=include
                     OUTPUT_VARIABLE NOSTDINC_INCLUDES ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
 endif()
-
-if(NOT USE_BUILTIN_VMLINUX)
-    set(VMLINUX_INSTALL_COMMAND /bin/sh -c "${BPFTOOL} btf dump file ${BTF_FILE} format c > ${EBPF_INSTALL_DIR}/include/vmlinux.h")
-else()
-    set(VMLINUX_INSTALL_COMMAND /bin/sh -c "cp ${PROJECT_SOURCE_DIR}/contrib/vmlinux/${ARCH}/vmlinux.h ${EBPF_INSTALL_DIR}/include/vmlinux.h")
-endif()
-
-ExternalProject_Add(
-    vmlinux-external
-    DOWNLOAD_COMMAND ""
-    CONFIGURE_COMMAND ""
-    BUILD_COMMAND ""
-    BUILD_IN_SOURCE 0
-    INSTALL_COMMAND ${VMLINUX_INSTALL_COMMAND}
-    BUILD_BYPRODUCTS ${EBPF_INSTALL_DIR}/include/vmlinux.h
-)
-
-add_library(vmlinux INTERFACE)
-set_property(TARGET vmlinux PROPERTY INTERFACE_INCLUDE_DIRECTORIES ${EBPF_INSTALL_DIR}/include)
-add_dependencies(vmlinux vmlinux-external)
 
 
 function (ebpf_probe_target target)
@@ -101,7 +77,7 @@ function (ebpf_probe_target target)
 
     add_custom_target(${target}_Probe DEPENDS ${OUT_FILE} ${SKEL_FILE})
 
-    add_dependencies(${target}_Probe ${EBPF_PROBE_DEPENDENCIES} libbpf vmlinux)
+    add_dependencies(${target}_Probe ${EBPF_PROBE_DEPENDENCIES} libbpf)
 
     add_library(${target} INTERFACE)
     add_dependencies(${target} ${target}_Probe)

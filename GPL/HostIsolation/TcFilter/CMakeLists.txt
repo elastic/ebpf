@@ -5,7 +5,6 @@
 # This software is dual-licensed under the BSD 2-Clause and GPL v2 licenses, you
 # may choose either one of them if you use this software.
 ebpf_get_includes(LIBBPF_INCLUDES libbpf)
-ebpf_get_includes(VMLINUX_INCLUDES vmlinux)
 
 set(TCFILTER_CFLAGS
     -g -O2 -nostdinc -mcpu=v2
@@ -26,7 +25,7 @@ set(TCFILTER_CFLAGS
 
 ebpf_probe_target(TcFilter
     SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/TcFilter.bpf.c
-    DEPENDENCIES libbpf vmlinux
+    DEPENDENCIES libbpf
     FLAGS ${TCFILTER_CFLAGS}
     PUBLIC_HEADERS TcFilterdefs.h
     DEPENDS
