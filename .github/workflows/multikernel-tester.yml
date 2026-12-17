@@ -45,13 +45,13 @@ jobs:
       run: |
         sudo apt-get update
         sudo apt-get install -y --no-install-recommends \
-        gcc-aarch64-linux-gnu \
-        libc6-dev-arm64-cross \
-        libcap-dev \
         parallel \
         qemu-system-x86 \
-        qemu-system-arm \
-        qemu-user-static
+        qemu-system-arm
+        # qemu-user-binfmt replaces qemu-user-static on ubuntu-26.04, see
+        # build.yml
+        sudo apt-get install -y --no-install-recommends qemu-user-static \
+          || sudo apt-get install -y --no-install-recommends qemu-user-binfmt
       env:
         DEBIAN_FRONTEND: noninteractive
     - name: Get Env

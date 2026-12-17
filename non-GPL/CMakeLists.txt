@@ -26,5 +26,4 @@ set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wuninitialized")
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wunused")
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wno-unused-parameter")
 
-add_subdirectory(Events)
 add_subdirectory(HostIsolation)

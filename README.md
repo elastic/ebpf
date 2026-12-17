@@ -7,23 +7,12 @@ components used in the Linux build of [Elastic Endpoint
 Security](https://www.elastic.co/security/endpoint-security).
 
 Elastic Endpoint on Linux currently leverages eBPF for two use-cases: host
-isolation and event sourcing, with all code pertaining to the two being hosted
-here. At a high level, this repository is divided up on licensing grounds. eBPF
-code, which must be GPL-licensed for the kernel to accept and load it, is
-located under the `GPL/` directory while all non-GPL code is located under the
-`non-GPL` directory.
-
-## Event Sourcing
-
-On newer kernels (5.10.16+), Elastic endpoint uses eBPF to source the various
-security events it ultimately sends up to an Elasticsearch cluster (e.g.
-process execution, file creation, file rename). On older kernels, this data is
-sourced via
-[tracefs](https://www.kernel.org/doc/Documentation/trace/ftrace.txt) instead.
-
-Event sourcing eBPF code is found under `GPL/Events` and associated userspace
-tools can be found under `non-GPL/Events`. See [docs/events.md](docs/events.md)
-for detailed information on the event sourcing code.
+isolation and event sourcing. The host isolation code is hosted here, while the
+event sourcing code that used to live in this repository is now part of
+[elastic/quark](https://github.com/elastic/quark). At a high level, this
+repository is divided up on licensing grounds. eBPF code, which must be
+GPL-licensed for the kernel to accept and load it, is located under the `GPL/`
+directory while all non-GPL code is located under the `non-GPL` directory.
 
 ## Host Isolation
 
@@ -55,10 +44,6 @@ container with all required dependencies bundled inside.
 ```
 .
 |-- GPL                              # Dual BSD/GPLv2-licensed sources (mainly eBPF code)
-|   |-- Events                       # Event sourcing eBPF code
-|   |   |-- File                     # Code to source file events
-|   |   |-- Network                  # eBPF code to source network events
-|   |   `-- Process                  # eBPF code to source process events
 |   `-- HostIsolation                # Host isolation eBPF code and tests
 |       |-- KprobeConnectHook
 |       `-- TcFilter
@@ -68,16 +53,10 @@ container with all required dependencies bundled inside.
 |   |-- elftoolchain
 |   |-- googletest
 |   |-- kernel_hdrs                  # Kernel headers used in HostIsolation eBPF code (copied from kernel)
-|   |-- libbpf
-|   `-- vmlinux                      # bpftool-generated vmlinux.h (see contrib/vmlinux/README.md)
-|       |-- aarch64
-|       `-- x86_64
+|   `-- libbpf
 |-- docker                           # Dockerfiles used to build/test
 |-- licenses                         # Licenses used in the codebase
 |-- non-GPL                          # Elastic-2.0 licensed code (userspace tools and libraries)
-|   |-- Events                       # Userspace tools and libraries related to event sourcing
-|   |   |-- EventsTrace              # Simple command-line utility to load and use event probes
-|   |   |-- Lib                      # Userspace library to load and use event probes used by EventsTrace
 |   `-- HostIsolation                # Userspace tools and libraries related to host isolation
 |       |-- Demos                    # Demo binaries for the various, granular parts of host isolation
 |       `-- Lib                      # Userspace library that allows for use of host isolation functionality

@@ -25,7 +25,7 @@ Usage: $PROGNAME <arch> <artifacts> <output file>
 Generate an initramfs for use in a test run.
 
 EXAMPLE:
-    $PROGNAME x86_64 ../artifacts-x86_64 initramfs-x86_64.cpio
+    $PROGNAME x86_64 ../artifacts-x86_64/package initramfs-x86_64.cpio
 EOF
 
     exit 1
@@ -47,28 +47,11 @@ build_testrunner() {
     popd > /dev/null
 }
 
-build_testbins() {
-    local arch=$1
-    pushd test_bins > /dev/null
-
-    mkdir -p bin/$arch
-
-    for c_src in *.c; do
-        local bin_path=bin/$arch/$(basename $c_src .c)
-
-        ${CC-${arch}-linux-gnu-gcc} -g -static $c_src -o $bin_path \
-            || exit_error "compilation of $c_src for $arch failed (see above)"
-    done
-
-    popd > /dev/null
-}
-
 invoke_bluebox() {
     local goarch=$1
     local artifacts=$2
     local output_file=$3
 
-    local eventstrace="$artifacts/bin/EventsTrace"
     local tcfiltertests="$artifacts/bin/BPFTcFilterTests"
     local tcfilterbpf="$artifacts/probes/TcFilter.bpf.o"
 
@@ -79,13 +62,9 @@ invoke_bluebox() {
     local cmd="bluebox"
     cmd+=" -a $goarch"
     cmd+=" -e testrunner/testrunner:-test.v"
-    cmd+=" -r $eventstrace"
     cmd+=" -r $tcfiltertests"
     cmd+=" -r $tcfilterbpf"
     cmd+=" -o $output_file"
-    for bin in test_bins/bin/$arch/*; do
-        cmd+=" -r $bin"
-    done
 
     $cmd \
         || exit_error "failed to generate initramfs (see above)"
@@ -117,7 +96,6 @@ main() {
     fi
 
     build_testrunner $goarch
-    build_testbins $arch
     invoke_bluebox $goarch $artifacts $output_file
 
     return 0
