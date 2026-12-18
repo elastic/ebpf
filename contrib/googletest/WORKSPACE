@@ -4,9 +4,9 @@ load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
 
 http_archive(
     name = "com_google_absl",
-    sha256 = "aeba534f7307e36fe084b452299e49b97420667a8d28102cf9a0daeed340b859",
-    strip_prefix = "abseil-cpp-7971fb358ae376e016d2d4fc9327aad95659b25e",
-    urls = ["https://github.com/abseil/abseil-cpp/archive/7971fb358ae376e016d2d4fc9327aad95659b25e.zip"],  # 2021-05-20T02:59:16Z
+    sha256 = "823786b3bbe622ba8bac5276efae54af0edfb01d01e6f6a3543e4cb092d40185",
+    strip_prefix = "abseil-cpp-0421b82fcd8b16d3a581785f9e140188ab8a3197",
+    urls = ["https://github.com/abseil/abseil-cpp/archive/0421b82fcd8b16d3a581785f9e140188ab8a3197.zip"],  # 2021-05-20T02:59:16Z
 )
 
 http_archive(
