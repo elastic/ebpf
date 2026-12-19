@@ -11,9 +11,9 @@ http_archive(
 
 http_archive(
     name = "rules_cc",
-    sha256 = "1e19e9a3bc3d4ee91d7fcad00653485ee6c798efbbf9588d40b34cbfbded143d",
-    strip_prefix = "rules_cc-68cb652a71e7e7e2858c50593e5a9e3b94e5b9a9",
-    urls = ["https://github.com/bazelbuild/rules_cc/archive/68cb652a71e7e7e2858c50593e5a9e3b94e5b9a9.zip"],  # 2021-05-14T14:51:14Z
+    sha256 = "396ecf091d50dbfd0980f9a26e3e1f7deca9d9bce340e50e0e07c7abe1dc2c7e",
+    strip_prefix = "rules_cc-add93029921db07a0600f4194fd0ac7d1a3d53ac",
+    urls = ["https://github.com/bazelbuild/rules_cc/archive/add93029921db07a0600f4194fd0ac7d1a3d53ac.zip"],  # 2021-05-14T14:51:14Z
 )
 
 http_archive(
