@@ -18,7 +18,7 @@ http_archive(
 
 http_archive(
     name = "rules_python",
-    sha256 = "98b3c592faea9636ac8444bfd9de7f3fb4c60590932d6e6ac5946e3f8dbd5ff6",
-    strip_prefix = "rules_python-ed6cc8f2c3692a6a7f013ff8bc185ba77eb9b4d2",
-    urls = ["https://github.com/bazelbuild/rules_python/archive/ed6cc8f2c3692a6a7f013ff8bc185ba77eb9b4d2.zip"],  # 2021-05-17T00:24:16Z
+    sha256 = "9ea0bb0271170c087297d1b71bebc56411b2f85ade26cc754bd95ef1e276417e",
+    strip_prefix = "rules_python-a2b7e2d32c703d6d0c6a46c843841d2cf4b0837a",
+    urls = ["https://github.com/bazelbuild/rules_python/archive/a2b7e2d32c703d6d0c6a46c843841d2cf4b0837a.zip"],  # 2021-05-17T00:24:16Z
 )
